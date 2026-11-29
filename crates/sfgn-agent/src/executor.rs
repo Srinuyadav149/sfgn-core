@@ -155,14 +155,21 @@ impl ActionDispatcher {
 
         match &step {
             DispatchStep::Ok {
-                progress: Some(p), ..
-            }
-            | DispatchStep::Finished {
-                progress: Some(p), ..
+                action_summary,
+                observation,
+                ..
             } => {
-                self.scratchpad.set_task_progress(p);
+                let checkpoint = format!(
+                    "Done: {} -> {} | Next: continue remaining goal steps",
+                    action_summary, observation
+                );
+                self.scratchpad.set_task_progress(&checkpoint);
             }
-            _ => {}
+            DispatchStep::Finished { summary, .. } => {
+                self.scratchpad
+                    .set_task_progress(&format!("Done: finish -> {}", summary));
+            }
+            DispatchStep::Failed { .. } => {}
         }
 
         step
@@ -193,7 +200,7 @@ impl ActionDispatcher {
         if !norm_check.is_empty()
             && norm_check != "."
             && !norm_check.ends_with('/')
-            && self.scratchpad.is_node_active(norm_check)
+            && self.scratchpad.has_visited_target(norm_check)
         {
             let diag = RecoveryPlanner::duplicate_target("inspect_node", address);
             self.record_failure(turn, &action_summary, &diag);
@@ -562,10 +569,14 @@ impl ActionDispatcher {
 
         match self.graph.patch_symbol(path, symbol, &generated_code) {
             Ok(obs) => {
-                if let Ok(updated_node) = self.graph.inspect_node(&target_node.address) {
+                if let Ok(mut updated_node) = self.graph.inspect_node(&target_node.address) {
+                    updated_node.add_str_prop("status", "patched");
                     self.scratchpad.push_node(updated_node);
                 }
-                let full_obs = format!("{} (via coder sub-agent)", obs);
+                let full_obs = format!(
+                    "{} (via coder sub-agent) — edit COMPLETE; do NOT re-inspect or re-patch this symbol",
+                    obs
+                );
                 self.history.push_ok(turn, &action_summary, &full_obs);
                 DispatchStep::Ok {
                     action_summary,

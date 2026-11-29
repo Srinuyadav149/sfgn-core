@@ -124,14 +124,14 @@ impl AgentSession {
             // Rescue JSON if `llama-server` routed a zero-thought response into `reasoning_content`
             let trimmed_content = response.content.trim();
             let trimmed_thinking = response.thinking.trim();
-            let effective_content = if trimmed_content.is_empty()
-                && response.finish_reason.as_deref() != Some("length")
-                && trimmed_thinking.starts_with('{')
-                && trimmed_thinking.ends_with('}')
-            {
+            let effective_content = if !trimmed_content.is_empty() {
+                trimmed_content
+            } else if let Some(idx) = trimmed_thinking.rfind("</think>") {
+                trimmed_thinking[idx + "</think>".len()..].trim()
+            } else if trimmed_thinking.starts_with('{') {
                 trimmed_thinking
             } else {
-                trimmed_content
+                ""
             };
 
             // Detect `<think>` token budget exhaustion before JSON parsing

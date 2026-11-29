@@ -131,9 +131,9 @@ impl ToolRegistry {
                 action_name: "patch_symbol",
                 gbnf_rule_name: "patch-symbol",
                 gbnf_rule_body: r#"patch-symbol ::= "{\"progress\":" json-str ",\"action\":\"patch_symbol\",\"path\":" json-str ",\"symbol\":" json-str ",\"instruction\":" json-str "}""#,
-                instructions: "Delegate a targeted symbol edit on disk to the code-synthesis sub-agent. You MUST inspect `<path>::<symbol>` via inspect_node first, then pass `<path>` (file only), `<symbol>` copied verbatim from the outline (e.g. \"fn truncate_single_line\"), and a 1-sentence `instruction`.",
-                schema_template: r#"{"progress":"<done | next>","action":"patch_symbol","path":"<rel_file_path>","symbol":"<symbol_from_outline>","instruction":"<one_sentence_edit_instruction>"}"#,
-                example_json: r#"{"progress":"Done: read fn add | Next: patch fn add","action":"patch_symbol","path":"src/math.rs","symbol":"fn add","instruction":"Return a.saturating_add(b) instead of a + b."}"#,
+                instructions: "Delegate a targeted symbol edit on disk to the code-synthesis sub-agent. You MUST inspect `<path>::<symbol>` via inspect_node first, then pass workspace-relative `<path>` (file only), `<symbol>` copied verbatim from the outline (e.g. \"fn truncate_single_line\"), and a 1-sentence `instruction`. Do NOT write Rust code in <think>.",
+                schema_template: r#"{"progress":"<done | next>","action":"patch_symbol","path":"<workspace_rel_file_path>","symbol":"<symbol_from_outline>","instruction":"<one_sentence_edit_instruction>"}"#,
+                example_json: r#"{"progress":"Done: read fn add | Next: patch fn add","action":"patch_symbol","path":"crates/core/src/math.rs","symbol":"fn add","instruction":"Return a.saturating_add(b) instead of a + b."}"#,
             },
             ToolSpec {
                 address: "tools/docs/search_docs",

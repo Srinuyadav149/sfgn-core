@@ -243,6 +243,9 @@ impl RecoveryPlanner {
 }
 
 fn truncate_single_line(raw: &str, max_chars: usize) -> String {
+    if max_chars == 0 {
+        return String::new();
+    }
     let single = raw.split_whitespace().collect::<Vec<_>>().join(" ");
     if single.chars().count() <= max_chars {
         single
